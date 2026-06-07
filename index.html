@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI לאנשי עסקים | הקורס שישנה את העסק שלך</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: '#f97316',
+            'brand-light': '#fb923c',
+            'brand-dark': '#c2410c',
+            'surface': '#141414',
+            'surface-2': '#1e1e1e',
+            'border-dim': '#2a2a2a',
+          },
+          fontFamily: {
+            heebo: ['Heebo', 'sans-serif'],
+          },
+          keyframes: {
+            fadeUp: {
+              '0%': { opacity: '0', transform: 'translateY(28px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            pulse_glow: {
+              '0%, 100%': { boxShadow: '0 0 0 0 rgba(249,115,22,0)' },
+              '50%': { boxShadow: '0 0 28px 6px rgba(249,115,22,0.35)' },
+            },
+            float: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-8px)' },
+            },
+          },
+          animation: {
+            'fade-up': 'fadeUp 0.6s ease-out both',
+            'glow-pulse': 'pulse_glow 2.4s ease-in-out infinite',
+            'float': 'float 4s ease-in-out infinite',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Heebo', sans-serif;
+      background-color: #0d0d0d;
+      color: #f5f5f5;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background: rgba(249,115,22,0.35); color: #fff; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0d0d0d; }
+    ::-webkit-scrollbar-thumb { background: #f97316; border-radius: 3px; }
+
+    /* Orange gradient text */
+    .text-gradient {
+      background: linear-gradient(135deg, #f97316 0%, #fb923c 50%, #fdba74 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Glow card hover */
+    .glow-card {
+      transition: box-shadow 0.3s ease, transform 0.3s ease, border-color 0.3s ease;
+    }
+    .glow-card:hover {
+      box-shadow: 0 0 0 1px #f97316, 0 8px 40px rgba(249,115,22,0.18);
+      transform: translateY(-4px);
+      border-color: #f97316;
+    }
+
+    /* Accordion */
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease, padding 0.3s ease;
+    }
+    .faq-answer.open {
+      max-height: 300px;
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Noise overlay */
+    .noise::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      border-radius: inherit;
+    }
+
+    /* Price card popular */
+    .popular-card {
+      background: linear-gradient(160deg, #1e1e1e 0%, #1a1208 100%);
+      border-color: #f97316 !important;
+      box-shadow: 0 0 0 1px #f97316, 0 20px 60px rgba(249,115,22,0.2);
+    }
+
+    /* Video play button */
+    .play-btn {
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .play-btn:hover {
+      transform: scale(1.12);
+      background: #fb923c;
+    }
+
+    /* Stat counter animation */
+    @keyframes countUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .stat-item { animation: countUp 0.5s ease-out both; }
+    .stat-item:nth-child(2) { animation-delay: 0.1s; }
+    .stat-item:nth-child(3) { animation-delay: 0.2s; }
+    .stat-item:nth-child(4) { animation-delay: 0.3s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="overflow-x-hidden">
+
+  <!-- ═══════════════ NAVBAR ═══════════════ -->
+  <nav id="navbar" class="fixed top-0 right-0 left-0 z-50 transition-all duration-300" aria-label="ניווט ראשי">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Logo -->
+        <a href="#hero" class="flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-md">
+          <div class="w-8 h-8 rounded-lg bg-brand flex items-center justify-center flex-shrink-0">
+            <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+            </svg>
+          </div>
+          <span class="text-white font-bold text-lg tracking-tight">AI<span class="text-brand">עסקים</span></span>
+        </a>
+
+        <!-- Desktop nav links -->
+        <div class="hidden md:flex items-center gap-6 text-sm text-neutral-400">
+          <a href="#benefits" class="hover:text-white transition-colors duration-150 cursor-pointer">מה תקבל</a>
+          <a href="#testimonials" class="hover:text-white transition-colors duration-150 cursor-pointer">עדויות</a>
+          <a href="#pricing" class="hover:text-white transition-colors duration-150 cursor-pointer">מחירים</a>
+          <a href="#faq" class="hover:text-white transition-colors duration-150 cursor-pointer">שאלות נפוצות</a>
+        </div>
+
+        <!-- CTA -->
+        <a href="#pricing" class="cursor-pointer inline-flex items-center gap-2 bg-brand hover:bg-brand-light text-white text-sm font-bold px-5 py-2.5 rounded-lg transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-black">
+          להרשמה עכשיו
+          <svg class="w-4 h-4 rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═══════════════ HERO ═══════════════ -->
+  <section id="hero" class="relative min-h-screen flex flex-col items-center justify-center pt-16 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
+
+    <!-- Background radial glow -->
+    <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
+      <div class="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-brand/10 rounded-full blur-[120px]"></div>
+      <div class="absolute bottom-0 right-0 w-[300px] h-[300px] bg-brand/5 rounded-full blur-[80px]"></div>
+    </div>
+
+    <div class="relative z-10 max-w-5xl mx-auto text-center">
+
+      <!-- Badge -->
+      <div class="inline-flex items-center gap-2 border border-brand/30 bg-brand/10 text-brand text-xs font-semibold px-4 py-1.5 rounded-full mb-6 animate-fade-up">
+        <span class="w-1.5 h-1.5 bg-brand rounded-full animate-pulse"></span>
+        קורס חי חדש · נפתח ב-1 ביולי 2026
+      </div>
+
+      <!-- Main headline -->
+      <h1 class="text-4xl sm:text-5xl lg:text-7xl font-black leading-tight mb-6 animate-fade-up" style="animation-delay:0.1s">
+        הבינה המלאכותית<br/>
+        לא באה<br/>
+        <span class="text-gradient">לקחת את העסק שלך</span>
+      </h1>
+
+      <!-- Sub headline -->
+      <p class="text-lg sm:text-xl lg:text-2xl text-neutral-400 max-w-3xl mx-auto mb-4 font-medium animate-fade-up" style="animation-delay:0.2s">
+        היא באה <strong class="text-white">לעבוד בשבילך</strong> — ואתה לא צריך לדעת תכנות,<br class="hidden sm:block"/> לא טכנולוגיה, ולא "בינה מלאכותית".
+      </p>
+      <p class="text-base sm:text-lg text-neutral-500 max-w-2xl mx-auto mb-10 animate-fade-up" style="animation-delay:0.25s">
+        הצטרף לאלפי בעלי עסקים שכבר חוסכים <span class="text-brand font-bold">10+ שעות בשבוע</span> ומגדילים הכנסות — בלי לגעת בקוד.
+      </p>
+
+      <!-- CTAs -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-14 animate-fade-up" style="animation-delay:0.3s">
+        <a href="#pricing" class="cursor-pointer w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-brand hover:bg-brand-light text-white text-lg font-bold px-8 py-4 rounded-xl transition-all duration-200 animate-glow-pulse focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-black">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          רוצה להתחיל — הרשם עכשיו
+        </a>
+        <a href="#video-section" class="cursor-pointer w-full sm:w-auto inline-flex items-center justify-center gap-2.5 border border-border-dim hover:border-neutral-600 text-neutral-300 hover:text-white text-base font-semibold px-7 py-4 rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500 focus-visible:ring-offset-2 focus-visible:ring-offset-black">
+          <svg class="w-5 h-5 text-brand" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 5v14l11-7L8 5z" />
+          </svg>
+          צפה בוידאו חינם
+        </a>
+      </div>
+
+      <!-- Video placeholder -->
+      <div id="video-section" class="relative max-w-4xl mx-auto rounded-2xl overflow-hidden border border-border-dim animate-fade-up" style="animation-delay:0.4s">
+        <!-- 16:9 ratio placeholder -->
+        <div class="relative w-full" style="padding-bottom:56.25%;">
+          <div class="absolute inset-0 bg-gradient-to-br from-surface to-[#0a0a0a] flex flex-col items-center justify-center gap-6">
+            <!-- Thumbnail image overlay -->
+            <div class="absolute inset-0 opacity-20 bg-gradient-to-br from-brand/20 via-transparent to-brand/5"></div>
+
+            <!-- Decorative grid -->
+            <div class="absolute inset-0 opacity-10" aria-hidden="true"
+              style="background-image: linear-gradient(rgba(249,115,22,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(249,115,22,0.3) 1px, transparent 1px); background-size: 40px 40px;">
+            </div>
+
+            <!-- Play button -->
+            <button
+              class="play-btn relative z-10 w-20 h-20 bg-brand rounded-full flex items-center justify-center cursor-pointer shadow-lg shadow-brand/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+              aria-label="הפעל וידאו"
+              onclick="alert('וידאו יטען כאן לאחר הטמעת קישור YouTube')">
+              <svg class="w-8 h-8 text-white translate-x-0.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5v14l11-7L8 5z" />
+              </svg>
+            </button>
+
+            <!-- Caption -->
+            <div class="relative z-10 text-center px-4">
+              <p class="text-white font-bold text-lg sm:text-xl mb-1">ראה איך בעל מסעדה חסך 22 שעות בשבוע</p>
+              <p class="text-neutral-400 text-sm">4 דקות שישנו את הדרך שהוא מנהל את העסק שלו</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trust bar -->
+      <div class="mt-10 flex flex-wrap items-center justify-center gap-6 sm:gap-10 animate-fade-up" style="animation-delay:0.5s">
+        <div class="flex items-center gap-2 text-neutral-500 text-sm">
+          <svg class="w-4 h-4 text-brand" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" fill-rule="evenodd" clip-rule="evenodd"/>
+          </svg>
+          ללא ידע טכני
+        </div>
+        <div class="flex items-center gap-2 text-neutral-500 text-sm">
+          <svg class="w-4 h-4 text-brand" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" fill-rule="evenodd" clip-rule="evenodd"/>
+          </svg>
+          החזר כספי מלא תוך 30 יום
+        </div>
+        <div class="flex items-center gap-2 text-neutral-500 text-sm">
+          <svg class="w-4 h-4 text-brand" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" fill-rule="evenodd" clip-rule="evenodd"/>
+          </svg>
+          גישה לכל החיים
+        </div>
+        <div class="flex items-center gap-2 text-neutral-500 text-sm">
+          <svg class="w-4 h-4 text-brand" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" fill-rule="evenodd" clip-rule="evenodd"/>
+          </svg>
+          קהילה פרטית
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ STATS BAR ═══════════════ -->
+  <section class="relative py-12 border-y border-border-dim bg-surface/60 overflow-hidden" aria-label="נתוני הצלחה">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+
+        <div class="stat-item reveal">
+          <div class="text-4xl sm:text-5xl font-black text-gradient mb-1">3,400+</div>
+          <div class="text-neutral-500 text-sm font-medium">בעלי עסקים למדו</div>
+        </div>
+        <div class="stat-item reveal">
+          <div class="text-4xl sm:text-5xl font-black text-gradient mb-1">10.5h</div>
+          <div class="text-neutral-500 text-sm font-medium">חסכון ממוצע בשבוע</div>
+        </div>
+        <div class="stat-item reveal">
+          <div class="text-4xl sm:text-5xl font-black text-gradient mb-1">4.9 ★</div>
+          <div class="text-neutral-500 text-sm font-medium">דירוג ממוצע</div>
+        </div>
+        <div class="stat-item reveal">
+          <div class="text-4xl sm:text-5xl font-black text-gradient mb-1">94%</div>
+          <div class="text-neutral-500 text-sm font-medium">ממליצים לחברים</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ BENEFITS ═══════════════ -->
+  <section id="benefits" class="py-24 px-4 sm:px-6 lg:px-8" aria-labelledby="benefits-title">
+    <div class="max-w-6xl mx-auto">
+
+      <!-- Section header -->
+      <div class="text-center mb-16 reveal">
+        <span class="inline-block text-brand text-sm font-bold uppercase tracking-widest mb-3">מה תקבל מהקורס</span>
+        <h2 id="benefits-title" class="text-3xl sm:text-4xl lg:text-5xl font-black mb-4">
+          6 שבועות שישנו את<br/><span class="text-gradient">הדרך שאתה עובד</span>
+        </h2>
+        <p class="text-neutral-400 text-lg max-w-2xl mx-auto">
+          לא תיאוריה. לא ז'רגון טכנולוגי. שיטות מעשיות שתוכל ליישם ביום הראשון.
+        </p>
+      </div>
+
+      <!-- Benefits grid -->
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+        <!-- Benefit 1 -->
+        <div class="glow-card reveal bg-surface border border-border-dim rounded-2xl p-6 flex flex-col gap-4 cursor-default">
+          <div class="w-12 h-12 rounded-xl bg-brand/15 flex items-center justify-center flex-shrink-0">
+            <svg class="w-6 h-6 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-white mb-2">חוסך 10+ שעות בשבוע</h3>
+            <p class="text-neutral-400 text-sm leading-relaxed">
+              תלמד לאוטומט משימות שחוזרות על עצמן — מענה ללקוחות, הפקת מסמכים, דוחות ועוד — הכל בלחיצת כפתור.
+            </p>
+          </div>
+        </div>
+
+        <!-- Benefit 2 -->
+        <div class="glow-card reveal bg-surface border border-border-dim rounded-2xl p-6 flex flex-col gap-4 cursor-default" style="transition-delay:0.05s">
+          <div class="w-12 h-12 rounded-xl bg-brand/15 flex items-center justify-center flex-shrink-0">
+            <svg class="w-6 h-6 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-white mb-2">מגדיל הכנסות בממוצע 23%</h3>
+            <p class="text-neutral-400 text-sm leading-relaxed">
+              AI שיכתוב לך הצעות מחיר, תוכן שיווקי וקמפיינים שממירים — מבלי לשכור סוכנות יקרה.
+            </p>
+          </div>
+        </div>
+
+        <!-- Benefit 3 -->
+        <div class="glow-card reveal bg-surface border border-border-dim rounded-2xl p-6 flex flex-col gap-4 cursor-default" style="transition-delay:0.1s">
+          <div class="w-12 h-12 rounded-xl bg-brand/15 flex items-center justify-center flex-shrink-0">
+            <svg class="w-6 h-6 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-white mb-2">ללא ידע טכני בכלל</h3>
+            <p class="text-neutral-400 text-sm leading-relaxed">
+              הקורס בנוי במיוחד לאנשים שמחשב זה "המכשיר שכותבים בו מסמכים". אין קוד, אין מונחים מורכבים.
+            </p>
+          </div>
+        </div>
+
+        <!-- Benefit 4 -->
+        <div class="glow-card reveal bg-surface border border-border-dim rounded-2xl p-6 flex flex-col gap-4 cursor-default" style="transition-delay:0.15s">
+          <div class="w-12 h-12 rounded-xl bg-brand/15 flex items-center justify-center flex-shrink-0">
+            <svg class="w-6 h-6 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-white mb-2">קהילה ותמיכה אישית</h3>
+            <p class="text-neutral-400 text-sm leading-relaxed">
+              קבוצת WhatsApp פרטית עם מנטורים זמינים + מפגשי זום שבועיים. לעולם לא תישאר לבד עם שאלה.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- "How it works" mini strip -->
+      <div class="mt-20 reveal">
+        <div class="text-center mb-10">
+          <span class="inline-block text-brand text-sm font-bold uppercase tracking-widest mb-3">איך זה עובד</span>
+          <h2 class="text-3xl sm:text-4xl font-black">3 שלבים פשוטים</h2>
+        </div>
+        <div class="grid sm:grid-cols-3 gap-6 relative">
+          <!-- Connector line (desktop only) -->
+          <div class="hidden sm:block absolute top-10 right-[16.66%] left-[16.66%] h-px bg-gradient-to-l from-brand/0 via-brand/40 to-brand/0" aria-hidden="true"></div>
+
+          <div class="relative bg-surface-2 border border-border-dim rounded-2xl p-6 text-center reveal">
+            <div class="w-10 h-10 rounded-full bg-brand text-white font-black text-lg flex items-center justify-center mx-auto mb-4">1</div>
+            <h3 class="font-bold text-white mb-2">נרשמים</h3>
+            <p class="text-neutral-400 text-sm">בוחרים חבילה, משלמים — ומקבלים גישה מיידית לפלטפורמה.</p>
+          </div>
+          <div class="relative bg-surface-2 border border-border-dim rounded-2xl p-6 text-center reveal" style="transition-delay:0.1s">
+            <div class="w-10 h-10 rounded-full bg-brand text-white font-black text-lg flex items-center justify-center mx-auto mb-4">2</div>
+            <h3 class="font-bold text-white mb-2">לומדים בקצב שלכם</h3>
+            <p class="text-neutral-400 text-sm">שיעורים קצרים (10-15 דק'), תרגולים מעשיים לעסק שלך, ליווי שבועי.</p>
+          </div>
+          <div class="relative bg-surface-2 border border-border-dim rounded-2xl p-6 text-center reveal" style="transition-delay:0.2s">
+            <div class="w-10 h-10 rounded-full bg-brand text-white font-black text-lg flex items-center justify-center mx-auto mb-4">3</div>
+            <h3 class="font-bold text-white mb-2">מיישמים ורואים תוצאות</h3>
+            <p class="text-neutral-400 text-sm">תוך 2 שבועות רואים חיסכון ממשי בזמן. תוך 6 שבועות — שינוי אמיתי בעסק.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ TESTIMONIALS ═══════════════ -->
+  <section id="testimonials" class="py-24 px-4 sm:px-6 lg:px-8 bg-surface/40 border-y border-border-dim" aria-labelledby="testimonials-title">
+    <div class="max-w-6xl mx-auto">
+
+      <div class="text-center mb-16 reveal">
+        <span class="inline-block text-brand text-sm font-bold uppercase tracking-widest mb-3">עדויות אמיתיות</span>
+        <h2 id="testimonials-title" class="text-3xl sm:text-4xl lg:text-5xl font-black mb-4">
+          הם כבר שם.<br/><span class="text-gradient">עכשיו תורך.</span>
+        </h2>
+        <p class="text-neutral-400 text-lg max-w-xl mx-auto">
+          בעלי עסקים אמיתיים, מכל התחומים, שחסכו זמן ומשפרים תוצאות.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+
+        <!-- Testimonial 1 -->
+        <div class="glow-card reveal bg-surface border border-border-dim rounded-2xl p-7 flex flex-col gap-5 cursor-default">
+          <div class="flex items-start gap-1">
+            <svg class="w-5 h-5 text-brand flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-5 h-5 text-brand flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-5 h-5 text-brand flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-5 h-5 text-brand flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-5 h-5 text-brand flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          </div>
+          <blockquote class="text-neutral-200 text-base leading-relaxed flex-1">
+            "הייתי בטוח שזה לא בשבילי — אני בעל מסעדה, לא מתכנת. אחרי שבוע אחד כבר ה-AI כותב לי תפריטים, עונה לתלונות לקוחות ובונה לי פוסטים לאינסטגרם. <strong class="text-brand">חסכתי 3 עובדים שווה ערך.</strong>"
+          </blockquote>
+          <div class="flex items-center gap-3 pt-2 border-t border-border-dim">
+            <div class="w-11 h-11 rounded-full bg-gradient-to-br from-brand to-orange-800 flex items-center justify-center text-white font-black text-lg flex-shrink-0" aria-hidden="true">מ</div>
+            <div>
+              <div class="text-white font-bold text-sm">משה לוי</div>
+              <div class="text-neutral-500 text-xs">בעל "מסעדת לוי", תל אביב · 18 שנות ניסיון</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimonial 2 -->
+        <div class="glow-card reveal bg-surface border border-border-dim rounded-2xl p-7 flex flex-col gap-5 cursor-default" style="transition-delay:0.1s">
+          <div class="flex items-start gap-1">
+            <svg class="w-5 h-5 text-brand flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-5 h-5 text-brand flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-5 h-5 text-brand flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-5 h-5 text-brand flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-5 h-5 text-brand flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          </div>
+          <blockquote class="text-neutral-200 text-base leading-relaxed flex-1">
+            "אני מנהלת משרד הנהלת חשבונות עם 12 לקוחות. הקורס לימד אותי לייצר דוחות אוטומטיים, להכין הצעות מחיר ולשלוח תזכורות — <strong class="text-brand">חסכתי 14 שעות עבודה רק בחודש הראשון</strong>. ההשקעה חזרה תוך 3 שבועות."
+          </blockquote>
+          <div class="flex items-center gap-3 pt-2 border-t border-border-dim">
+            <div class="w-11 h-11 rounded-full bg-gradient-to-br from-purple-600 to-purple-900 flex items-center justify-center text-white font-black text-lg flex-shrink-0" aria-hidden="true">ת</div>
+            <div>
+              <div class="text-white font-bold text-sm">תמר כהן</div>
+              <div class="text-neutral-500 text-xs">מנהלת "כהן ושות' הנהלת חשבונות", ירושלים</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimonial 3 -->
+        <div class="glow-card reveal bg-surface border border-border-dim rounded-2xl p-7 flex flex-col gap-5 cursor-default" style="transition-delay:0.2s">
+          <div class="flex items-start gap-1">
+            <svg class="w-5 h-5 text-brand flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-5 h-5 text-brand flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-5 h-5 text-brand flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-5 h-5 text-brand flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-5 h-5 text-brand flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          </div>
+          <blockquote class="text-neutral-200 text-base leading-relaxed flex-1">
+            "כסוכן נדל"ן, כל יום זה לכתוב תיאורים, להגיב לאינסטגרם, לנסח חוזים. עכשיו ה-AI עושה את כל זה. <strong class="text-brand">הכפלתי את מספר הנכסים שאני מנהל</strong> בלי להוסיף שעת עבודה אחת לשבוע."
+          </blockquote>
+          <div class="flex items-center gap-3 pt-2 border-t border-border-dim">
+            <div class="w-11 h-11 rounded-full bg-gradient-to-br from-sky-600 to-sky-900 flex items-center justify-center text-white font-black text-lg flex-shrink-0" aria-hidden="true">ד</div>
+            <div>
+              <div class="text-white font-bold text-sm">דוד בן-דוד</div>
+              <div class="text-neutral-500 text-xs">סוכן נדל"ן בכיר, חיפה · 12 שנות ניסיון</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ PRICING ═══════════════ -->
+  <section id="pricing" class="py-24 px-4 sm:px-6 lg:px-8" aria-labelledby="pricing-title">
+    <div class="max-w-5xl mx-auto">
+
+      <div class="text-center mb-16 reveal">
+        <span class="inline-block text-brand text-sm font-bold uppercase tracking-widest mb-3">מחירים</span>
+        <h2 id="pricing-title" class="text-3xl sm:text-4xl lg:text-5xl font-black mb-4">
+          בחר את<span class="text-gradient"> החבילה שלך</span>
+        </h2>
+        <p class="text-neutral-400 text-lg max-w-xl mx-auto mb-6">
+          כל החבילות כוללות גישה לכל החיים, עדכונים שוטפים ו-30 יום אחריות כספית מלאה.
+        </p>
+        <!-- Early bird badge -->
+        <div class="inline-flex items-center gap-2 bg-brand/15 border border-brand/30 text-brand text-sm font-bold px-4 py-2 rounded-full">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          מחיר ארלי בירד נגמר ב-30 ביוני — עד ₪500 הנחה
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6 items-start">
+
+        <!-- Tier 1: Self-study -->
+        <div class="reveal bg-surface border border-border-dim rounded-2xl p-7 flex flex-col gap-5">
+          <div>
+            <div class="text-neutral-400 text-sm font-semibold uppercase tracking-wide mb-1">בסיסי</div>
+            <div class="flex items-end gap-2 mb-1">
+              <span class="text-4xl font-black text-white">₪997</span>
+              <span class="text-neutral-500 text-sm pb-1 line-through">₪1,497</span>
+            </div>
+            <p class="text-neutral-400 text-sm">תשלום חד-פעמי · ללא מנוי</p>
+          </div>
+
+          <ul class="space-y-3 flex-1">
+            <li class="flex items-start gap-3 text-sm text-neutral-300">
+              <svg class="w-4 h-4 text-brand mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              גישה לכל 42 השיעורים
+            </li>
+            <li class="flex items-start gap-3 text-sm text-neutral-300">
+              <svg class="w-4 h-4 text-brand mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              חומרי תרגול מלאים
+            </li>
+            <li class="flex items-start gap-3 text-sm text-neutral-300">
+              <svg class="w-4 h-4 text-brand mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              גישה לקהילת הבוגרים
+            </li>
+            <li class="flex items-start gap-3 text-sm text-neutral-300">
+              <svg class="w-4 h-4 text-brand mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              תעודת סיום מוכרת
+            </li>
+            <li class="flex items-start gap-3 text-sm text-neutral-500">
+              <svg class="w-4 h-4 text-neutral-700 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              מפגשי זום שבועיים
+            </li>
+            <li class="flex items-start gap-3 text-sm text-neutral-500">
+              <svg class="w-4 h-4 text-neutral-700 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              ליווי אישי עם מנטור
+            </li>
+          </ul>
+
+          <a href="#" class="cursor-pointer w-full text-center border border-border-dim hover:border-neutral-500 text-neutral-300 hover:text-white font-bold py-3.5 rounded-xl transition-all duration-200 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400">
+            בחר חבילה בסיסית
+          </a>
+        </div>
+
+        <!-- Tier 2: POPULAR -->
+        <div class="reveal popular-card rounded-2xl p-7 flex flex-col gap-5 relative -mt-0 md:-mt-4" style="transition-delay:0.05s">
+          <div class="absolute -top-3.5 right-1/2 translate-x-1/2">
+            <span class="bg-brand text-white text-xs font-black px-4 py-1.5 rounded-full whitespace-nowrap">
+              הכי פופולרי
+            </span>
+          </div>
+          <div>
+            <div class="text-brand text-sm font-semibold uppercase tracking-wide mb-1">מקצועי</div>
+            <div class="flex items-end gap-2 mb-1">
+              <span class="text-4xl font-black text-white">₪1,997</span>
+              <span class="text-neutral-500 text-sm pb-1 line-through">₪2,497</span>
+            </div>
+            <p class="text-neutral-400 text-sm">תשלום חד-פעמי · הכי מבוקש</p>
+          </div>
+
+          <ul class="space-y-3 flex-1">
+            <li class="flex items-start gap-3 text-sm text-neutral-200">
+              <svg class="w-4 h-4 text-brand mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <strong class="text-white">כל מה שבבסיסי</strong>
+            </li>
+            <li class="flex items-start gap-3 text-sm text-neutral-200">
+              <svg class="w-4 h-4 text-brand mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              3 מפגשי זום שבועיים
+            </li>
+            <li class="flex items-start gap-3 text-sm text-neutral-200">
+              <svg class="w-4 h-4 text-brand mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              ליווי אישי + WhatsApp ישיר
+            </li>
+            <li class="flex items-start gap-3 text-sm text-neutral-200">
+              <svg class="w-4 h-4 text-brand mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              סשן 1:1 עם מנטור (60 דק')
+            </li>
+            <li class="flex items-start gap-3 text-sm text-neutral-200">
+              <svg class="w-4 h-4 text-brand mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              תכנית AI אישית לעסק שלך
+            </li>
+            <li class="flex items-start gap-3 text-sm text-neutral-200">
+              <svg class="w-4 h-4 text-brand mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              ספריית פרומפטים מתקדמת
+            </li>
+          </ul>
+
+          <a href="#" class="cursor-pointer w-full text-center bg-brand hover:bg-brand-light text-white font-black py-3.5 rounded-xl transition-all duration-200 text-base shadow-lg shadow-brand/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+            בחר חבילה מקצועית
+          </a>
+          <p class="text-neutral-500 text-xs text-center">אחריות 30 יום · ביטול מלא</p>
+        </div>
+
+        <!-- Tier 3: Premium -->
+        <div class="reveal bg-surface border border-border-dim rounded-2xl p-7 flex flex-col gap-5" style="transition-delay:0.1s">
+          <div>
+            <div class="text-neutral-400 text-sm font-semibold uppercase tracking-wide mb-1">פרימיום VIP</div>
+            <div class="flex items-end gap-2 mb-1">
+              <span class="text-4xl font-black text-white">₪3,997</span>
+              <span class="text-neutral-500 text-sm pb-1 line-through">₪4,997</span>
+            </div>
+            <p class="text-neutral-400 text-sm">תשלום חד-פעמי · ליחידים מובילים</p>
+          </div>
+
+          <ul class="space-y-3 flex-1">
+            <li class="flex items-start gap-3 text-sm text-neutral-300">
+              <svg class="w-4 h-4 text-brand mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <strong class="text-white">כל מה שבמקצועי</strong>
+            </li>
+            <li class="flex items-start gap-3 text-sm text-neutral-300">
+              <svg class="w-4 h-4 text-brand mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              6 פגישות 1:1 (כל שבוע)
+            </li>
+            <li class="flex items-start gap-3 text-sm text-neutral-300">
+              <svg class="w-4 h-4 text-brand mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              הטמעה מלאה בעסק שלך
+            </li>
+            <li class="flex items-start gap-3 text-sm text-neutral-300">
+              <svg class="w-4 h-4 text-brand mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              בניית מערכת AI מותאמת אישית
+            </li>
+            <li class="flex items-start gap-3 text-sm text-neutral-300">
+              <svg class="w-4 h-4 text-brand mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              עדיפות ראשונה לקורסים עתידיים
+            </li>
+            <li class="flex items-start gap-3 text-sm text-neutral-300">
+              <svg class="w-4 h-4 text-brand mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              גישה לרשת עסקים VIP
+            </li>
+          </ul>
+
+          <a href="#" class="cursor-pointer w-full text-center border border-brand/50 hover:border-brand bg-brand/10 hover:bg-brand/15 text-brand font-bold py-3.5 rounded-xl transition-all duration-200 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+            בחר VIP פרימיום
+          </a>
+        </div>
+      </div>
+
+      <!-- Guarantee strip -->
+      <div class="mt-12 reveal bg-surface border border-border-dim rounded-2xl p-6 flex flex-col sm:flex-row items-center gap-5 text-center sm:text-right">
+        <div class="w-16 h-16 rounded-full bg-brand/15 border border-brand/30 flex items-center justify-center flex-shrink-0 mx-auto sm:mx-0">
+          <svg class="w-8 h-8 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-white font-black text-lg mb-1">אחריות 30 יום — החזר כספי מלא ללא שאלות</h3>
+          <p class="text-neutral-400 text-sm max-w-2xl">
+            אם תוך 30 יום לא ראית שינוי ממשי בעסק שלך, נחזיר לך כל שקל. אנחנו בטוחים בתוצאות — ורוצים שאתה גם תהיה בטוח.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ FAQ ═══════════════ -->
+  <section id="faq" class="py-24 px-4 sm:px-6 lg:px-8 bg-surface/40 border-y border-border-dim" aria-labelledby="faq-title">
+    <div class="max-w-3xl mx-auto">
+
+      <div class="text-center mb-14 reveal">
+        <span class="inline-block text-brand text-sm font-bold uppercase tracking-widest mb-3">שאלות נפוצות</span>
+        <h2 id="faq-title" class="text-3xl sm:text-4xl lg:text-5xl font-black">
+          יש לך שאלה?<br/><span class="text-gradient">כנראה שנו כבר ענינו</span>
+        </h2>
+      </div>
+
+      <div class="space-y-3" id="faq-container">
+
+        <!-- FAQ 1 -->
+        <div class="faq-item reveal bg-surface border border-border-dim rounded-2xl overflow-hidden" style="transition-delay:0.05s">
+          <button
+            class="faq-toggle w-full flex items-center justify-between gap-4 p-6 text-right cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset"
+            aria-expanded="false"
+            aria-controls="faq-a1">
+            <span class="text-white font-bold text-base sm:text-lg">האם אני צריך ידע טכני כלשהו?</span>
+            <div class="faq-icon w-8 h-8 rounded-full border border-border-dim flex items-center justify-center flex-shrink-0 transition-transform duration-300">
+              <svg class="w-4 h-4 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </button>
+          <div class="faq-answer" id="faq-a1" role="region">
+            <p class="px-6 pb-6 text-neutral-400 leading-relaxed text-sm sm:text-base">
+              בכלל לא. הקורס תוכנן מהיסוד לאנשים ש"לא מבינים בטכנולוגיה". השיעורים הראשונים מסבירים כל מושג בשפה פשוטה, ותוך שבוע אתה יודע לעבוד עם כל הכלים. לא תגע בשורת קוד אחת.
+            </p>
+          </div>
+        </div>
+
+        <!-- FAQ 2 -->
+        <div class="faq-item reveal bg-surface border border-border-dim rounded-2xl overflow-hidden" style="transition-delay:0.08s">
+          <button
+            class="faq-toggle w-full flex items-center justify-between gap-4 p-6 text-right cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset"
+            aria-expanded="false"
+            aria-controls="faq-a2">
+            <span class="text-white font-bold text-base sm:text-lg">כמה זמן לוקח הקורס?</span>
+            <div class="faq-icon w-8 h-8 rounded-full border border-border-dim flex items-center justify-center flex-shrink-0 transition-transform duration-300">
+              <svg class="w-4 h-4 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </button>
+          <div class="faq-answer" id="faq-a2" role="region">
+            <p class="px-6 pb-6 text-neutral-400 leading-relaxed text-sm sm:text-base">
+              הקורס מורכב מ-42 שיעורים של 10-15 דקות כל אחד. קצב ממוצע הוא 3-4 שיעורים בשבוע — כלומר בסך הכל 6-8 שבועות. אבל יש לך גישה לכל החיים, אז אתה קובע את הקצב שמתאים לך.
+            </p>
+          </div>
+        </div>
+
+        <!-- FAQ 3 -->
+        <div class="faq-item reveal bg-surface border border-border-dim rounded-2xl overflow-hidden" style="transition-delay:0.11s">
+          <button
+            class="faq-toggle w-full flex items-center justify-between gap-4 p-6 text-right cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset"
+            aria-expanded="false"
+            aria-controls="faq-a3">
+            <span class="text-white font-bold text-base sm:text-lg">מה אם אין לי זמן ללמוד?</span>
+            <div class="faq-icon w-8 h-8 rounded-full border border-border-dim flex items-center justify-center flex-shrink-0 transition-transform duration-300">
+              <svg class="w-4 h-4 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </button>
+          <div class="faq-answer" id="faq-a3" role="region">
+            <p class="px-6 pb-6 text-neutral-400 leading-relaxed text-sm sm:text-base">
+              זה בדיוק למה הקורס מחולק לשיעורים קצרים — 15 דקות ביום מספיקות. רוב הבוגרים שלנו הם בעלי עסקים עסוקים. אפשר לצפות בנסיעה, בהפסקת אוכל, לפני השינה. וגישת כל-החיים אומרת שאין לחץ.
+            </p>
+          </div>
+        </div>
+
+        <!-- FAQ 4 -->
+        <div class="faq-item reveal bg-surface border border-border-dim rounded-2xl overflow-hidden" style="transition-delay:0.14s">
+          <button
+            class="faq-toggle w-full flex items-center justify-between gap-4 p-6 text-right cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset"
+            aria-expanded="false"
+            aria-controls="faq-a4">
+            <span class="text-white font-bold text-base sm:text-lg">אילו כלי AI אלמד להשתמש בהם?</span>
+            <div class="faq-icon w-8 h-8 rounded-full border border-border-dim flex items-center justify-center flex-shrink-0 transition-transform duration-300">
+              <svg class="w-4 h-4 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </button>
+          <div class="faq-answer" id="faq-a4" role="region">
+            <p class="px-6 pb-6 text-neutral-400 leading-relaxed text-sm sm:text-base">
+              ChatGPT, Claude, Gemini — תבין מתי להשתמש בכל אחד. בנוסף: כלים לעיצוב, ליצירת תוכן שיווקי, לניהול לקוחות ולאוטומציה של תהליכים עסקיים. אנחנו מתעדכנים עם כל כלי חדש שיוצא — ואתה מקבל את ההגבהות בחינם.
+            </p>
+          </div>
+        </div>
+
+        <!-- FAQ 5 -->
+        <div class="faq-item reveal bg-surface border border-border-dim rounded-2xl overflow-hidden" style="transition-delay:0.17s">
+          <button
+            class="faq-toggle w-full flex items-center justify-between gap-4 p-6 text-right cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset"
+            aria-expanded="false"
+            aria-controls="faq-a5">
+            <span class="text-white font-bold text-base sm:text-lg">מה מבדיל אתכם מסרטוני יוטיוב חינמיים?</span>
+            <div class="faq-icon w-8 h-8 rounded-full border border-border-dim flex items-center justify-center flex-shrink-0 transition-transform duration-300">
+              <svg class="w-4 h-4 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </button>
+          <div class="faq-answer" id="faq-a5" role="region">
+            <p class="px-6 pb-6 text-neutral-400 leading-relaxed text-sm sm:text-base">
+              יוטיוב נותן ידע כללי. הקורס הזה מיועד ספציפית לבעלי עסקים ישראלים, בעברית, עם תרגולים שמותאמים לעסק שלך. בנוסף — יש קהילה, מנטורים, ומישהו שאחראי לתוצאות שלך. אין השוואה.
+            </p>
+          </div>
+        </div>
+
+        <!-- FAQ 6 -->
+        <div class="faq-item reveal bg-surface border border-border-dim rounded-2xl overflow-hidden" style="transition-delay:0.2s">
+          <button
+            class="faq-toggle w-full flex items-center justify-between gap-4 p-6 text-right cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset"
+            aria-expanded="false"
+            aria-controls="faq-a6">
+            <span class="text-white font-bold text-base sm:text-lg">יש מדיניות החזר כספי?</span>
+            <div class="faq-icon w-8 h-8 rounded-full border border-border-dim flex items-center justify-center flex-shrink-0 transition-transform duration-300">
+              <svg class="w-4 h-4 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </button>
+          <div class="faq-answer" id="faq-a6" role="region">
+            <p class="px-6 pb-6 text-neutral-400 leading-relaxed text-sm sm:text-base">
+              כן, 100%. אם תוך 30 יום מיום הרכישה לא ראית ערך ממשי — שלח מייל אחד וקבל החזר מלא. ללא שאלות, ללא ביורוקרטיה. אנחנו עושים את זה כי אנחנו בטוחים שזה עובד.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ FINAL CTA ═══════════════ -->
+  <section class="relative py-28 px-4 sm:px-6 lg:px-8 overflow-hidden" aria-labelledby="cta-title">
+
+    <!-- Background decoration -->
+    <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-brand/8 rounded-full blur-[100px]"></div>
+    </div>
+
+    <div class="relative z-10 max-w-4xl mx-auto text-center">
+
+      <!-- Urgency chip -->
+      <div class="inline-flex items-center gap-2 bg-red-500/15 border border-red-500/30 text-red-400 text-sm font-bold px-4 py-2 rounded-full mb-8 reveal">
+        <span class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+        נותרו 23 מקומות בלבד · מחיר ארלי בירד נגמר ב-30 ביוני
+      </div>
+
+      <h2 id="cta-title" class="text-4xl sm:text-5xl lg:text-6xl font-black mb-6 reveal" style="transition-delay:0.05s">
+        המתחרים שלך כבר<br/>
+        <span class="text-gradient">לומדים AI עכשיו.</span><br/>
+        <span class="text-white">אתה רק צריך להחליט.</span>
+      </h2>
+
+      <p class="text-neutral-400 text-lg sm:text-xl max-w-2xl mx-auto mb-10 reveal" style="transition-delay:0.1s">
+        כל יום שאתה מחכה — המתחרה שלך ממול רוכש יתרון. <br class="hidden sm:block"/>
+        ההצטרפות עכשיו אורכת 3 דקות. ההתחרטות אחר כך אורכת הרבה יותר.
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8 reveal" style="transition-delay:0.15s">
+        <a href="#pricing" class="cursor-pointer w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-brand hover:bg-brand-light text-white text-xl font-black px-10 py-5 rounded-2xl transition-all duration-200 shadow-xl shadow-brand/30 animate-glow-pulse focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-black">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          אני רוצה להתחיל עכשיו
+        </a>
+      </div>
+
+      <!-- Final trust signals -->
+      <div class="flex flex-wrap items-center justify-center gap-6 text-sm text-neutral-500 reveal" style="transition-delay:0.2s">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+          תשלום מאובטח
+        </div>
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+          </svg>
+          אחריות 30 יום
+        </div>
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          גישה לכל החיים
+        </div>
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/>
+          </svg>
+          בעברית, לישראלים
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ FOOTER ═══════════════ -->
+  <footer class="border-t border-border-dim py-10 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-neutral-600 text-sm">
+      <div class="flex items-center gap-2">
+        <div class="w-6 h-6 rounded-md bg-brand flex items-center justify-center">
+          <svg class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+          </svg>
+        </div>
+        <span class="text-neutral-400 font-semibold">AI<span class="text-brand">עסקים</span></span>
+      </div>
+      <p class="text-center">&copy; 2026 AIעסקים. כל הזכויות שמורות.</p>
+      <div class="flex gap-5">
+        <a href="#" class="hover:text-neutral-400 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neutral-500 rounded">תנאי שימוש</a>
+        <a href="#" class="hover:text-neutral-400 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neutral-500 rounded">פרטיות</a>
+        <a href="#" class="hover:text-neutral-400 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neutral-500 rounded">צור קשר</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ═══════════════ SCRIPTS ═══════════════ -->
+  <script>
+    // Sticky navbar background on scroll
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 20) {
+        navbar.classList.add('bg-black/80', 'backdrop-blur-md', 'border-b', 'border-border-dim', 'shadow-lg');
+      } else {
+        navbar.classList.remove('bg-black/80', 'backdrop-blur-md', 'border-b', 'border-border-dim', 'shadow-lg');
+      }
+    }, { passive: true });
+
+    // Scroll reveal observer
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    // FAQ accordion
+    document.querySelectorAll('.faq-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const isOpen = btn.getAttribute('aria-expanded') === 'true';
+        const answerId = btn.getAttribute('aria-controls');
+        const answer = document.getElementById(answerId);
+        const icon = btn.querySelector('.faq-icon');
+        const parentItem = btn.closest('.faq-item');
+
+        // Close all
+        document.querySelectorAll('.faq-toggle').forEach(b => {
+          b.setAttribute('aria-expanded', 'false');
+          b.querySelector('.faq-icon').style.transform = 'rotate(0deg)';
+          const aId = b.getAttribute('aria-controls');
+          document.getElementById(aId).classList.remove('open');
+          b.closest('.faq-item').style.borderColor = '';
+        });
+
+        // Open clicked if was closed
+        if (!isOpen) {
+          btn.setAttribute('aria-expanded', 'true');
+          answer.classList.add('open');
+          icon.style.transform = 'rotate(180deg)';
+          parentItem.style.borderColor = '#f97316';
+        }
+      });
+    });
+
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+      link.addEventListener('click', e => {
+        const id = link.getAttribute('href').slice(1);
+        const target = document.getElementById(id);
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
